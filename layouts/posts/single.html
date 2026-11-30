@@ -6,6 +6,10 @@
 		<style>.bg-img {background-image: url('{{. | absURL}}');}</style>
 		{{- end -}}
 	{{- end -}}
+	{{- if .Site.Params.justifyContent -}}
+		{{- $script := resources.Get "js/paragraph-justify.js" | minify | fingerprint -}}
+		<script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>
+	{{- end -}}
 {{ end }}
 
 {{ define "header" }}

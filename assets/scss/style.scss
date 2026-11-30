@@ -747,6 +747,14 @@ hr.post-end {
   {{- with .Site.Params.justifyContent }}
   text-align: justify;
   text-justify: inter-ideograph; //For IE/Edge
+
+  > p.unjustified {
+    text-align: start;
+  }
+
+  > p code.keep-code-together {
+    white-space: nowrap;
+  }
   {{- end }}
 
   @include aTag;
