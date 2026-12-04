@@ -42,6 +42,8 @@
   {{- $ghSince := $fallback.since }}
   {{- $ghPRs := $fallback.prs }}
   {{- $ghRecentPRs := slice }}
+  {{- $ghRepoStars := dict }}
+  {{- $repoAPIPrefix := "https://api.github.com/repos/" }}
   {{- with $ghUser }}
     {{- $headers := dict "Accept" "application/vnd.github+json" }}
     {{- with os.Getenv "HUGO_GITHUB_TOKEN" }}{{ $headers = merge $headers (dict "Authorization" (printf "Bearer %s" .)) }}{{ end }}
@@ -75,6 +77,26 @@
     {{- with try (resources.GetRemote $listURL) }}
       {{- with .Value }}
         {{- with (. | transform.Unmarshal).items }}{{ $ghRecentPRs = . }}{{ end }}
+      {{- end }}
+    {{- end }}
+
+    {{- $repoURLs := slice }}
+    {{- range $ghRecentPRs }}
+      {{- if strings.HasPrefix .repository_url $repoAPIPrefix }}
+        {{- $repoURLs = $repoURLs | append .repository_url }}
+      {{- end }}
+    {{- end }}
+    {{- range $repoURL := uniq $repoURLs }}
+      {{- with try (resources.GetRemote $repoURL $opts | transform.Unmarshal) }}
+        {{- with .Err }}
+          {{- warnf "Unable to fetch GitHub stars for %s: %v" $repoURL . }}
+        {{- else with .Value }}
+          {{- if ne .stargazers_count nil }}
+            {{- $ghRepoStars = merge $ghRepoStars (dict $repoURL (int .stargazers_count)) }}
+          {{- else }}
+            {{- warnf "GitHub repository response for %s has no stargazers_count" $repoURL }}
+          {{- end }}
+        {{- end }}
       {{- end }}
     {{- end }}
   {{- end }}
@@ -215,7 +237,8 @@
               <h3 class="gh-subtitle">{{ cond $isChinese "最近的 Pull Request" "Recent pull requests" }}</h3>
               <ul class="pr-list">
                 {{- range . }}
-                  {{- $repo := strings.TrimPrefix "https://api.github.com/repos/" .repository_url }}
+                  {{- $repo := strings.TrimPrefix $repoAPIPrefix .repository_url }}
+                  {{- $stars := index $ghRepoStars .repository_url }}
                   {{- $state := "open" }}
                   {{- if and .pull_request .pull_request.merged_at }}{{ $state = "merged" }}{{ else if eq .state "closed" }}{{ $state = "closed" }}{{ end }}
                   {{- $stateLabel := index (cond $isChinese (dict "open" "进行中" "merged" "已合并" "closed" "已关闭") (dict "open" "Open" "merged" "Merged" "closed" "Closed")) $state }}
@@ -224,7 +247,7 @@
                       <span class="pr-state pr-state-{{ $state }}">{{ $stateLabel }}</span>
                       <span class="pr-body">
                         <span class="pr-title">{{ .title }}</span>
-                        <span class="pr-meta">{{ $repo }} #{{ .number }} · {{ (time.AsTime .created_at).Format (cond $isChinese "2006-01-02" "Jan 2, 2006") }}</span>
+                        <span class="pr-meta">{{ $repo }}{{ if ne $stars nil }} ({{ lang.FormatNumber 0 $stars }} {{ cond $isChinese "星标" (cond (eq $stars 1) "star" "stars") }}){{ end }} #{{ .number }} · {{ (time.AsTime .created_at).Format (cond $isChinese "2006-01-02" "Jan 2, 2006") }}</span>
                       </span>
                       <span class="pr-arrow" aria-hidden="true">→</span>
                     </a>
