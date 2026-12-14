@@ -1,0 +1,22 @@
+{{- $path := strings.TrimPrefix "/" . -}}
+{{- $local := relURL . -}}
+{{- $width := 0 -}}
+{{- $height := 0 -}}
+{{- with resources.Get $path -}}
+  {{- if reflect.IsImageResourceProcessable . -}}
+    {{- $image := .Resize (printf "%dx webp q84" (math.Min .Width 640 | int)) -}}
+    {{- $name := printf "thumbs/%s/%s.webp" (path.Base (path.Dir $path)) (path.BaseName $path) -}}
+    {{- $local = ($image | resources.Copy $name | fingerprint).RelPermalink -}}
+    {{- $width = $image.Width -}}
+    {{- $height = $image.Height -}}
+  {{- end -}}
+{{- end -}}
+{{- $src := $local -}}
+{{- with site.Params.thumbnailCDN -}}
+  {{- if and (not hugo.IsServer) (in .files $local) -}}
+    {{- $src = printf "%s%s" .origin $local -}}
+  {{- end -}}
+{{- end -}}
+<img src="{{ $src }}" alt="" loading="lazy" decoding="async"
+  {{- if $width }} width="{{ $width }}" height="{{ $height }}"{{ end }}
+  {{- if ne $src $local }} data-local="{{ $local }}" onerror="this.onerror=null;this.src=this.dataset.local"{{ end }}>

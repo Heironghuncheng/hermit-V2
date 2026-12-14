@@ -28,6 +28,7 @@
     {{- end }}
     {{- $document := replace $resume.Content "</head>" (printf "%s</head>" $head) 1 }}
     {{- $name := replace (.Site.Params.author.name | default .Site.Title) " " "-" }}
+    {{- $downloadLabel := .Params.cv_download_label | default (cond (eq .Language.Name "zh") "下载 PDF" "Download PDF") }}
     <main class="site-main section-inner cv-page" style="--cv-document-width: {{ .Params.cv_document_width }}px">
       <div class="cv-toolbar">
         <h1>{{ .Title }}</h1>
@@ -35,7 +36,7 @@
           {{- range .Translations }}
             <a href="{{ .RelPermalink }}" hreflang="{{ .Language.Name }}" lang="{{ .Language.Name }}">{{ .Language.Label }}</a>
           {{- end }}
-          <a class="cv-download" href="{{ $pdf.RelPermalink }}" download="{{ $name }}-CV-{{ .Language.Name }}.pdf">{{ .Params.cv_download_label }}</a>
+          <a class="cv-download" href="{{ $pdf.RelPermalink }}" download="{{ $name }}-CV-{{ .Language.Name }}.pdf">{{ $downloadLabel }}</a>
         </div>
       </div>
       <iframe class="cv-document" title="{{ .Title }}" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" srcdoc="{{ $document }}"></iframe>

@@ -83,5 +83,11 @@
             {{- warnf "Gallery shortcode used on page '%s' (detected in baseof.html), but 'gallery.enable' is not set to true in site parameters (hugo.toml). Gallery JavaScript will not be loaded." .Page.Path -}}
         {{- end -}}
     {{- end -}}
+    {{- if and hugo.IsProduction (not hugo.IsServer) }}
+    {{- with .Site.Params.cloudflareBeacon }}
+    {{- if not (findRE `^[0-9a-f]{32}$` .) }}{{ errorf "Expected the public Cloudflare Web Analytics site token" }}{{ end }}
+    <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{ dict "token" . | jsonify }}'></script>
+    {{- end }}
+    {{- end }}
 </body>
 </html>

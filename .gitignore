@@ -1,0 +1,13 @@
+# Local Hugo builds
+/public/
+/resources/_gen/
+/.hugo_build.lock
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+/.idea/
+/.vscode/
+*.swp
+*~

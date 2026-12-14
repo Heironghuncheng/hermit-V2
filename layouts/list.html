@@ -25,6 +25,7 @@
   {{- end -}}
   {{- $dateFormat   := .Site.Params.dateform.ShortDate | default "Jan 2" -}}
   {{- $usesAnim     := ne false .Site.Params.usesAnimation -}}
+  {{- $search := and .IsSection (eq .Section "posts") .Site.Params.postSearch -}}
 
   <main class="site-main section-inner thin{{- if $usesAnim }} animated fadeIn faster{{- end -}}">
 
@@ -53,6 +54,17 @@
           {{- end }}
         </nav>
       {{- end }}
+    {{- end }}
+
+    {{- if $search }}
+      {{- $zh := eq .Site.Language.Lang "zh" }}
+      {{- $label := cond $zh "搜索文章、标签或主题" "Search posts, tags or topics" }}
+      <div class="post-search" hidden>
+        <input type="search" aria-label="{{ $label }}" placeholder="{{ $label }}">
+        <output aria-live="polite"></output>
+      </div>
+      {{- $script := resources.Get "js/post-search.js" | minify | fingerprint }}
+      <script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>
     {{- end }}
 
     {{- /* ── Pinned posts (non-taxonomy pages only) ────────────────────────── */ -}}
@@ -127,7 +139,18 @@
             {{- range $unpinned -}}
               {{- $p       := .page -}}
               {{- $effDate := .effectiveDate -}}
-              <li class="post-item">
+              {{- $keywords := slice }}
+              {{- if $search }}
+                {{- range $p.Params.tags }}
+                  {{- with index (hugo.Data.postaliases | default dict) (lower .) }}
+                    {{- $keywords = $keywords | append . }}
+                  {{- end }}
+                {{- end }}
+                {{- with index (hugo.Data.postvectors | default dict) $p.RelPermalink }}
+                  {{- $keywords = $keywords | append .keywords }}
+                {{- end }}
+              {{- end }}
+              <li class="post-item"{{ if $search }} data-search="{{ delimit $keywords " " }} {{ delimit $p.Fragments.Identifiers " " }}"{{ end }}>
                 <a href="{{ $p.Permalink }}">
                   <span class="post-title">{{ $p.Title }}</span>
                   <span class="post-day">{{ $effDate.Format $dateFormat }}</span>

@@ -268,7 +268,7 @@
                   <div class="paper-media">
                     {{- with .badge }}<span class="paper-badge">{{ . }}</span>{{ end }}
                     {{- with .cover }}
-                      <img src="{{ . | relURL }}" alt="" loading="lazy">
+                      {{ partial "about-thumbnail.html" . }}
                     {{- else }}
                       <div class="paper-cover" aria-hidden="true">
                         <span class="paper-cover-venue">{{ .venue_short | default .venue }}</span>
@@ -313,7 +313,7 @@
                 <article class="note-card">
                   {{- if fileExists (printf "static/%s" $shot) }}
                     <a class="note-thumb" href="{{ .RelPermalink }}"{{ if $crossLang }} hreflang="{{ $noteLang }}"{{ end }} tabindex="-1" aria-hidden="true">
-                      <img src="{{ $shot | relURL }}" alt="" width="640" height="360" loading="lazy" decoding="async">
+                      {{ partial "about-thumbnail.html" $shot }}
                     </a>
                   {{- end }}
                   <div class="note-body">
