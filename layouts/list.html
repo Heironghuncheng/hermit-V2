@@ -60,6 +60,7 @@
       {{- $zh := eq .Site.Language.Lang "zh" }}
       {{- $label := cond $zh "搜索文章、标签或主题" "Search posts, tags or topics" }}
       <div class="post-search" hidden>
+        {{ partial "svg.html" (dict "name" "search") }}
         <input type="search" aria-label="{{ $label }}" placeholder="{{ $label }}">
         <output aria-live="polite"></output>
       </div>
